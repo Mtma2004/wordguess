@@ -26,6 +26,19 @@ h1 {
   margin: 20px auto;
   justify-content: space-between;
   .gusses_area {
+    .clue {
+      background-color: white;
+      border-left: 5px solid var(--primary-color);
+      border-radius: 6px;
+      padding: 12px 20px;
+      margin-bottom: 20px;
+      text-align: left;
+      font-size: 18px;
+      line-height: 1.6;
+      span {
+        font-weight: bold;
+      }
+    }
     .inputes {
       > div {
         margin-bottom: 10px;

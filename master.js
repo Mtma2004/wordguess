@@ -4,19 +4,11 @@ document.querySelector("h1").innerHTML = gameName;
 document.querySelector("footer").innerHTML = `${gameName} Created by MT 2024`;
 
 let wordgussest = "";
-let words = [
-  "create",
-  "update",
-  "delete",
-  "master",
-  "brunch",
-  "mainly",
-  "elzero",
-  "school",
-  "mohammed",
-];
-wordgussest = words[Math.floor(Math.random() * words.length)];
-console.log(wordgussest);
+// the words list is in words.js
+let chosenword = words[Math.floor(Math.random() * words.length)];
+wordgussest = chosenword.word;
+document.querySelector(".clue .topic").textContent = chosenword.topic;
+document.querySelector(".clue .clue_text").textContent = chosenword.clue;
 // seetings
 let numbersOfTries = 5;
 let numbersOfLettiers = wordgussest.length;
@@ -52,8 +44,11 @@ function generateinputes() {
   let inputes = document.querySelectorAll("input");
   inputes.forEach((inp, index) => {
     inp.addEventListener("input", function () {
-      let nextinput = inputes[index + 1];
-      if (nextinput) {
+      // skip the letters that are revealed by a hint
+      let nextinput = Array.from(inputes)
+        .slice(index + 1)
+        .find((next) => !next.disabled);
+      if (nextinput && inp.value !== "") {
         nextinput.focus();
       }
     });
@@ -95,7 +90,7 @@ function handleGusses() {
       `#guess-${currentTry}-letter-${i}`
     );
     let inputevalue = inputefield.value.toLowerCase();
-    allinputvalu.push(inputefield.value);
+    allinputvalu.push(inputevalue);
     let realleter = wordgussest[i - 1];
     if (realleter === inputevalue && inputevalue !== "") {
       inputefield.classList.add("in-place");
@@ -146,6 +141,7 @@ function handleGusses() {
     } else {
       massegeArea.innerHTML = `You lose the word is <br><span>${wordgussest.toUpperCase()}</span>`;
       gussbutton.disabled = true;
+      hinbutton.disabled = true;
     }
   }
 }
@@ -154,35 +150,27 @@ let hinbutton = document.querySelector(".hint");
 let hinbuttonspan = document.querySelector(".hint span");
 
 hinbutton.addEventListener("click", handlehint);
-let arr = [...wordgussest];
 hinbuttonspan.innerHTML = numberOfhints;
+let hintedpositions = []; // places already revealed by a hint
 function handlehint() {
-  if (numberOfhints > 0) {
-    let rendomhint = arr[Math.floor(Math.random() * arr.length)];
-    let hint = arr.indexOf(rendomhint);
-    let curnettryinpute = document.querySelectorAll(`.try-${currentTry} input`);
-    let inputarr = Array.from(curnettryinpute);
-    inputarr.filter((inp) => {
-      inp.value === "";
-      inputarr[wordgussest.indexOf(rendomhint)].value = rendomhint;
-      inputarr[wordgussest.indexOf(rendomhint)].classList.add(
-        "disabled-inputes"
-      );
-      inputarr[wordgussest.indexOf(rendomhint)].classList.add("in-place");
-      inputarr[wordgussest.indexOf(rendomhint)].disabled = true;
-    });
-    arr.splice(hint, 1);
-    numberOfhints--;
-    hinbuttonspan.innerHTML = numberOfhints;
-    let newarr = [];
-    inputarr.map((inp) => {
-      if (!inp.hasAttribute("class", "disabled-inputes")) {
-        newarr.push(inp);
-      }
-    });
-    newarr[0].focus();
-    newarr = [];
-  }
+  if (numberOfhints <= 0) return;
+  let inputarr = Array.from(
+    document.querySelectorAll(`.try-${currentTry} input`)
+  );
+  // choose a random place that was not revealed before
+  let places = inputarr
+    .map((inp, index) => index)
+    .filter((index) => !hintedpositions.includes(index));
+  if (places.length === 0) return;
+  let place = places[Math.floor(Math.random() * places.length)];
+  hintedpositions.push(place);
+  inputarr[place].value = wordgussest[place];
+  inputarr[place].classList.add("disabled-inputes", "in-place");
+  inputarr[place].disabled = true;
+  numberOfhints--;
+  hinbuttonspan.innerHTML = numberOfhints;
+  let nextempty = inputarr.find((inp) => !inp.disabled && inp.value === "");
+  if (nextempty) nextempty.focus();
 }
 let restart = document.querySelector(".reload");
 restart.onclick = function () {
